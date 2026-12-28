@@ -1,59 +1,32 @@
-import Image from "next/image";
-import styles from "./page.module.css";
-import Feathers from "./components/feathers";
+import Link from 'next/link';
+import { formatCount } from '@/lib/children/format';
+import { loadChildren } from '@/lib/children/load';
+import FeatherMark from './components/FeatherMark';
+import NamedFeather from './components/NamedFeather';
+import SourceNote from './components/SourceNote';
+import styles from './page.module.css';
 
-export default function Home() {
+export const revalidate = 86400;
+
+export default async function Home() {
+  const children = await loadChildren();
+  const [englishName, arabicName] = children[0];
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-       
-      <Feathers />
-
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+    <main className={styles.page}>
+      <div className={styles.lead}>
+        <FeatherMark className={styles.mark} />
+        <h1>A feather for every child killed in Gaza</h1>
+        <p>
+          Since 7 October 2023, {formatCount(children.length)} children have been named. Each one
+          has a feather here, with their name on it.
+        </p>
+        <nav className={styles.links}>
+          <Link href="/angel" className={styles.primary}>See the angel</Link>
+          <Link href="/names">Read the list of names</Link>
+        </nav>
+        <SourceNote />
+      </div>
+      <NamedFeather className={styles.feather} englishName={englishName} arabicName={arabicName} />
+    </main>
   );
 }

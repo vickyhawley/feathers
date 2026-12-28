@@ -1,0 +1,57 @@
+.page { max-width: 60rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2rem) 5rem; }
+.nav { display: flex; justify-content: space-between; gap: 1rem; }
+.intro { padding: clamp(2.5rem, 8vh, 5rem) 0 2rem; }
+.intro h1 { max-width: 18ch; font-size: clamp(2.25rem, 6vw, 3.75rem); font-weight: 400; line-height: 1.08; text-wrap: balance; }
+.intro p { max-width: 38rem; margin-top: 1rem; color: var(--ink-soft); font-size: 1.125rem; }
+
+.filters {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: end;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.filters label { display: grid; gap: 0.2rem; }
+.filters label:first-child { flex: 1; max-width: 24rem; }
+.filters label span { color: var(--ink-soft); font-size: 0.9375rem; }
+.filters input,
+.filters select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--field);
+  border-radius: 6px;
+  color: inherit;
+  background: var(--paper);
+}
+.filters p { margin-left: auto; padding-bottom: 0.6rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.group { padding-top: 2.5rem; }
+.group h2 { padding-bottom: 0.5rem; font-size: 1.5rem; font-weight: 500; }
+.group h2 span { margin-left: 0.4rem; color: var(--ink-soft); font-weight: 400; font-variant-numeric: tabular-nums; }
+.group ul { list-style: none; }
+
+/* Rows off screen skip layout and paint, but stay findable with the browser's own search. */
+.group li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2.75rem;
+}
+.group li [lang='ar'] { font-size: 1.125rem; text-align: right; }
+
+.status { padding: 3rem 0; }
+.status button { min-height: 2.75rem; margin-top: 1rem; padding: 0.4rem 1rem; border: 1px solid var(--field); border-radius: 6px; color: inherit; background: none; }
+
+@media (max-width: 520px) {
+  .filters { flex-wrap: wrap; gap: 0.5rem 0.75rem; }
+  .filters p { width: 100%; padding: 0; }
+}

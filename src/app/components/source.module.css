@@ -1,0 +1,2 @@
+.note { max-width: 38rem; margin-top: 4rem; color: var(--ink-soft); }
+.note a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
