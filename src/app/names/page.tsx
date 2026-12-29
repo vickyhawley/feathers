@@ -13,7 +13,7 @@ export default function NamesPage() {
   return (
     <main className={styles.page}>
       <nav className={styles.nav}>
-        <Link href="/">Feathers</Link>
+        <Link href="/">Angel of Gaza</Link>
         <Link href="/angel">See the angel</Link>
       </nav>
       <header className={styles.intro}>

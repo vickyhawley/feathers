@@ -18,7 +18,7 @@ export default async function WritePage() {
   return (
     <main className={styles.page}>
       <nav className={styles.nav}>
-        <Link href="/">Feathers</Link>
+        <Link href="/">Angel of Gaza</Link>
         <Link href="/names">Read the list</Link>
       </nav>
       <header className={styles.intro}>

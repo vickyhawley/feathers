@@ -227,7 +227,7 @@ function Angel({ names }: { names: Child[] }) {
       </div>
 
       <header className={styles.bar}>
-        <Link href="/">Feathers</Link>
+        <Link href="/">Angel of Gaza</Link>
         {!exploring && <p ref={counterRef} className={styles.counter} aria-hidden />}
         <nav>
           <Link href="/names">Read the list</Link>

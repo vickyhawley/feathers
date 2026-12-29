@@ -231,9 +231,9 @@
 
 @media (max-width: 640px) {
   .bar { flex-wrap: wrap; gap: 0.25rem 1rem; padding-block: 0.6rem; }
-  .bar nav { gap: 0.75rem; }
-  .counter { position: static; order: 3; width: 100%; transform: none; text-align: center; }
-  .search { top: 5rem; }
+  .bar nav { justify-content: space-between; gap: 0.75rem; width: 100%; }
+  .counter { position: static; transform: none; font-size: 1rem; }
+  .search { top: 6.5rem; }
   .hint { bottom: 5rem; left: 1rem; right: 1rem; max-width: none; text-align: center; }
   .panel { bottom: 4.75rem; padding: 1.1rem; }
 }

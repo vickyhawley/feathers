@@ -6,10 +6,10 @@ const textFont = Newsreader({ variable: '--font-text', subsets: ['latin', 'latin
 const arabicFont = Noto_Naskh_Arabic({ variable: '--font-arabic', subsets: ['arabic'] });
 
 export const metadata: Metadata = {
-  title: { default: 'Feathers', template: '%s | Feathers' },
+  title: { default: 'Angel of Gaza', template: '%s | Angel of Gaza' },
   description: 'A feather for every child killed in Gaza since 7 October 2023.',
   // The picture shown with shared links is opengraph-image.jpg, beside this file.
-  openGraph: { siteName: 'Feathers', type: 'website', locale: 'en_GB' },
+  openGraph: { siteName: 'Angel of Gaza', type: 'website', locale: 'en_GB' },
   twitter: { card: 'summary_large_image' },
 };
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import AngelStory from '../components/angel/AngelStory';
 
 export const metadata: Metadata = {
-  title: 'The angel',
+  title: 'The story',
   description: 'An angel whose wings grow by one feather for every child killed in Gaza.',
 };
 

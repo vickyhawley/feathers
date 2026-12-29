@@ -1,4 +1,4 @@
-# Feathers
+# Angel of Gaza
 
 A memorial for the children killed in Gaza since 7 October 2023. Every child on the
 published list has one feather.
