@@ -55,3 +55,6 @@
   .filters { flex-wrap: wrap; gap: 0.5rem 0.75rem; }
   .filters p { width: 100%; padding: 0; }
 }
+
+.act { padding-bottom: 1.5rem; }
+.act a { text-decoration: underline; }

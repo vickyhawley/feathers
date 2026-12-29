@@ -20,6 +20,9 @@ export default function NamesPage() {
         <h1>The names of children killed in Gaza</h1>
         <p>Everyone aged 17 or under on the Ministry of Health’s list since 7 October 2023, youngest first.</p>
       </header>
+      <p className={styles.act}>
+        <Link href="/write">Send the names to your MP</Link>
+      </p>
       <NameList />
       <SourceNote />
     </main>

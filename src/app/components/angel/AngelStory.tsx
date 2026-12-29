@@ -8,6 +8,7 @@ import { countByRelease, releaseLabel } from '@/lib/children/releases';
 import type { Child } from '@/lib/children/types';
 import { useChildren } from '@/lib/children/useChildren';
 import ChildPanel from './ChildPanel';
+import { catchesIn, feelAt } from './feelings';
 import NameSearch from './NameSearch';
 import { createAngelScene, type AngelScene } from './scene';
 import styles from './angel.module.css';
@@ -39,8 +40,11 @@ export default function AngelStory() {
 
 function Angel({ names }: { names: Child[] }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const placeRef = useRef<HTMLCanvasElement>(null);
+  const figureRef = useRef<HTMLCanvasElement>(null);
   const labelsRef = useRef<HTMLCanvasElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);
+  const skyRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLParagraphElement>(null);
   const [scene, setScene] = useState<AngelScene | null>(null);
   const [sceneFailed, setSceneFailed] = useState(false);
@@ -65,19 +69,24 @@ function Angel({ names }: { names: Child[] }) {
 
   useEffect(() => {
     const host = hostRef.current;
+    const placeCanvas = placeRef.current;
+    const figureCanvas = figureRef.current;
     const labelCanvas = labelsRef.current;
-    if (!host || !labelCanvas) return;
+    if (!host || !placeCanvas || !figureCanvas || !labelCanvas) return;
     let cancelled = false;
     let created: AngelScene | null = null;
 
-    async function start(sceneHost: HTMLElement, sceneLabels: HTMLCanvasElement) {
+    async function start(sceneHost: HTMLElement, scenePlace: HTMLCanvasElement, sceneFigure: HTMLCanvasElement, sceneLabels: HTMLCanvasElement) {
       try {
         await document.fonts.ready;
         if (cancelled) return;
         const nextScene = await createAngelScene({
           host: sceneHost,
+          placeCanvas: scenePlace,
+          figureCanvas: sceneFigure,
           labelCanvas: sceneLabels,
           children: names,
+          milestones: releases.map((release) => release.cumulative),
           reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           onPick: (index) => chooseRef.current(index),
         });
@@ -89,13 +98,13 @@ function Angel({ names }: { names: Child[] }) {
         if (!cancelled) setSceneFailed(true);
       }
     }
-    void start(host, labelCanvas);
+    void start(host, placeCanvas, figureCanvas, labelCanvas);
     return () => {
       cancelled = true;
       created?.destroy();
       setScene(null);
     };
-  }, [names]);
+  }, [names, releases]);
 
   // Scroll position drives the story: one feather, then each release, then the ending.
   useEffect(() => {
@@ -103,8 +112,10 @@ function Angel({ names }: { names: Child[] }) {
     if (!scene || !story || exploring) return;
     gsap.registerPlugin(ScrollTrigger);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const stops = [1, ...releases.map((release) => release.cumulative), total];
+    const stops = [1, ...releases.map((release) => release.cumulative), total, total, total, total, total];
     const current = { chapter: 0 };
+    const sections = Array.from(story.children).filter((child): child is HTMLElement => child instanceof HTMLElement);
+    const captions = sections.map((section) => section.querySelector<HTMLElement>('[data-caption]'));
 
     const render = () => {
       const chapter = Math.min(stops.length - 1, Math.max(0, current.chapter));
@@ -115,15 +126,36 @@ function Angel({ names }: { names: Child[] }) {
       // Square-root steps make the wings widen steadily, since area follows the count.
       const root = Math.sqrt(stops[from]) + (Math.sqrt(stops[to]) - Math.sqrt(stops[from])) * eased;
       const shown = root * root;
-      scene.setStory(shown, from === 0 ? 1 - eased : 0);
+      // She reaches the far end of Gaza as the last list completes, then takes off.
+      const catching = catchesIn(from, releases.length);
+      const { feeling, walked } = feelAt(from, within, releases.length, reducedMotion);
+      const caught = catching && within > 0 ? { feather: Math.floor(stops[from]) + 1, progress: within } : null;
+      const journey = Math.min(1, (from + walked) / Math.max(1, releases.length));
+      const flight = Math.min(1, Math.max(0, chapter - (stops.length - 5)));
+      const visit = Math.max(0, chapter - (stops.length - 4));
+      scene.setStory(shown, from === 0 ? 1 - eased : 0, journey, flight, visit, feeling, caught);
+      captions.forEach((caption, index) => {
+        // Captions give way to the scene between chapters.
+        const screens = Math.abs(chapter - index) * (sections[index].offsetHeight / window.innerHeight);
+        const away = gsap.utils.clamp(0, 1, (screens - 0.12) / 0.22);
+        caption?.style.setProperty('opacity', String(1 - away));
+      });
+      skyRef.current?.style.setProperty('opacity', String(Math.max(0, flight - 0.2) / 0.8));
       if (counterRef.current) {
         const count = Math.round(shown);
         counterRef.current.textContent = `${formatCount(count)} ${count === 1 ? 'child' : 'children'}`;
       }
     };
 
+    // Chapters differ in height, so find the place between two sections.
     const chapterAt = (progress: number) => {
-      const chapter = progress * (stops.length - 1);
+      const first = sections[0].offsetTop;
+      const last = sections.length - 1;
+      const scrolled = progress * (sections[last].offsetTop - first);
+      let before = 0;
+      while (before < last - 1 && sections[before + 1].offsetTop - first <= scrolled) before += 1;
+      const top = sections[before].offsetTop - first;
+      const chapter = before + (scrolled - top) / Math.max(1, sections[before + 1].offsetTop - first - top);
       return reducedMotion ? Math.round(chapter) : chapter;
     };
     const trigger = ScrollTrigger.create({
@@ -182,12 +214,15 @@ function Angel({ names }: { names: Child[] }) {
       <h1 className="visually-hidden">The angel: a feather for every child</h1>
 
       <div className={exploring ? styles.stageExploring : styles.stage}>
+        <div ref={skyRef} className={styles.sky} />
         <div
           ref={hostRef}
           className={styles.canvasHost}
           role="img"
           aria-label={`An angel with ${formatCount(total)} feathers, each carrying a child's name. The same names are on the list page.`}
         />
+        <canvas ref={placeRef} className={styles.place} aria-hidden />
+        <canvas ref={figureRef} className={styles.figure} aria-hidden />
         <canvas ref={labelsRef} className={styles.labels} aria-hidden />
       </div>
 
@@ -212,41 +247,64 @@ function Angel({ names }: { names: Child[] }) {
 
       <div ref={storyRef} className={styles.story} inert={exploring} data-hidden={exploring}>
         <section className={styles.chapter}>
-          <div className={styles.captionArea}><div className={styles.caption}>
+          <div className={styles.captionArea}><div className={styles.caption} data-caption>
             <h2>One feather, one child</h2>
             <p>
-              {firstChild.englishName}, {formatAge(firstChild.age).toLowerCase()}. Scroll, and a
-              feather will fall for every child whose name has been published since.
+              She weeps for {firstChild.englishName}, {formatAge(firstChild.age).toLowerCase()}. As
+              you scroll, a feather rises from the land for every child named since, and she carries
+              them through Gaza from north to south.
             </p>
           </div></div>
         </section>
         {releases.map(({ release, added, cumulative }, position) => (
-          <section key={release} className={styles.chapter}>
-            <div className={styles.captionArea}><div className={styles.caption}>
+          <section key={release} className={catchesIn(position + 1, releases.length) ? styles.catch : styles.chapter}>
+            <div className={styles.captionArea}><div className={styles.caption} data-caption>
               <h2>{releaseLabel(release)}</h2>
               <p>
                 {position === 0
-                  ? `The first list. ${formatCount(added)} of these children were on it.`
+                  ? `The first list. ${formatCount(added)} of these children were on it. It does not say where they were killed, so her path is a journey, not a record.`
                   : `${formatCount(added)} more children are named. There are now ${formatCount(cumulative)}.`}
               </p>
             </div></div>
           </section>
         ))}
         <section className={styles.chapter}>
-          <div className={styles.captionArea}><div className={styles.caption}>
+          <div className={styles.captionArea}><div className={styles.caption} data-caption>
             <h2>{formatCount(total)} children</h2>
             <p>
               The list is not complete. It leaves out children still missing under the rubble,
               and those nobody has been able to identify.
             </p>
-            <button
-              type="button"
-              className={styles.primary}
-              disabled={!scene}
-              onClick={() => setExploring(true)}
-            >
-              Explore the wings
-            </button>
+          </div></div>
+        </section>
+        <section className={styles.chapter}>
+          <div className={styles.captionArea}><div className={styles.caption} data-caption>
+            <h2>She turns towards Westminster</h2>
+            <p>She carries every one of them to the people with the power to act.</p>
+          </div></div>
+        </section>
+        <section className={styles.chapter}>
+          <div className={styles.captionArea}><div className={styles.caption} data-caption>
+            <h2>Through the doors</h2>
+            <p>Into the House of Commons, where 650 MPs speak for the UK.</p>
+          </div></div>
+        </section>
+        <section className={styles.chapter}>
+          <div className={styles.captionArea}><div className={styles.caption} data-caption>
+            <h2>About {Math.round(total / 650)} names for every MP</h2>
+            <p>If the list were shared out equally. Every feather here is a child.</p>
+          </div></div>
+        </section>
+        <section className={styles.chapter}>
+          <div className={styles.captionArea}><div className={styles.caption} data-caption>
+            <h2>Now they need to answer</h2>
+            <p>Send all {formatCount(total)} names to your own MP, and ask what they are doing.</p>
+            <div className={styles.choices}>
+              <Link href="/write" className={styles.primary}>Send the names to your MP</Link>
+              <button type="button" disabled={!scene} onClick={() => setExploring(true)}>
+                Explore the wings
+              </button>
+            </div>
           </div></div>
         </section>
       </div>

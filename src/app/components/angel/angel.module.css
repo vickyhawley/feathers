@@ -17,6 +17,8 @@
 .stageExploring { z-index: 2; }
 
 .canvasHost,
+.place,
+.figure,
 .labels {
   position: absolute;
   inset: 0;
@@ -25,6 +27,12 @@
 }
 
 .canvasHost { overflow: hidden; }
+.place,
+.figure { pointer-events: none; }
+.place { z-index: 1; opacity: 0; }
+.canvasHost { z-index: 3; }
+.figure { z-index: 4; }
+.labels { z-index: 5; }
 .labels { pointer-events: none; font-family: var(--font-text), var(--font-arabic), serif; }
 
 .bar {
@@ -61,6 +69,7 @@
 .story { position: relative; z-index: 3; }
 .story[data-hidden='true'] { visibility: hidden; }
 .chapter { min-height: 150vh; min-height: 150svh; }
+.catch { min-height: 220vh; min-height: 220svh; }
 .chapter:last-child { min-height: 100vh; min-height: 100svh; }
 
 .captionArea {
@@ -84,6 +93,24 @@
 
 .caption h2 { font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 400; line-height: 1.15; }
 .caption p { max-width: 34rem; color: #d5dae4; font-size: 1.125rem; line-height: 1.5; text-wrap: balance; }
+
+.sky {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(#22385a 0%, #48658c 45%, #9a9fae 75%, #dcbfa4 100%);
+}
+
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 0.75rem; }
+.choices .primary { margin: 0; text-decoration: none; }
+.choices button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--mist);
+  border-radius: 6px;
+  color: var(--feather);
+  background: none;
+}
 
 .primary {
   min-height: 2.75rem;
@@ -157,8 +184,11 @@
   z-index: 4;
   right: clamp(1rem, 3vw, 2rem);
   bottom: clamp(1rem, 3vw, 2rem);
-  max-width: 19rem;
+  max-width: 21rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
   color: var(--mist);
+  background: rgba(16, 21, 31, 0.82);
   text-align: right;
   pointer-events: none;
 }

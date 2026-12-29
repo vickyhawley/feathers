@@ -1,0 +1,43 @@
+.page { max-width: 46rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2rem) 5rem; }
+.nav { display: flex; justify-content: space-between; gap: 1rem; }
+.intro { padding: clamp(2.5rem, 8vh, 5rem) 0 2rem; }
+.intro h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); font-weight: 400; line-height: 1.08; text-wrap: balance; }
+.intro p { max-width: 36rem; margin-top: 1rem; font-size: 1.125rem; }
+
+.search label,
+.letter label { display: block; margin-bottom: 0.35rem; font-weight: 500; }
+.search div { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.search input { width: 11rem; min-height: 2.75rem; text-transform: uppercase; }
+
+.search input,
+.letter textarea {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--field);
+  border-radius: 6px;
+  color: inherit;
+  background: var(--paper);
+}
+
+.note { margin-top: 0.6rem; color: var(--ink-soft); }
+.problem { margin-top: 0.4rem; font-weight: 500; }
+
+.letter { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--rule); }
+.letter h2 { font-size: 1.75rem; font-weight: 500; }
+.letter label { margin-top: 1.5rem; }
+.letter textarea { display: block; width: 100%; font: inherit; line-height: 1.5; resize: vertical; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.25rem; }
+.actions a { text-decoration: underline; }
+.actions button { min-height: 2.75rem; padding: 0.5rem 1.1rem; border: 1px solid var(--field); border-radius: 6px; color: inherit; background: none; }
+
+.search .primary,
+.actions .primary {
+  min-height: 2.75rem;
+  padding: 0.6rem 1.3rem;
+  border: 0;
+  border-radius: 6px;
+  color: var(--paper);
+  background: var(--ink);
+  text-decoration: none;
+}
+.primary:disabled { opacity: 0.6; cursor: default; }

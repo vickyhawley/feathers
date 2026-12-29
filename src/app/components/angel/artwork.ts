@@ -62,39 +62,43 @@ export function createFeatherTexture(): Texture {
   return texture;
 }
 
-export const FIGURE_BOUNDS = { halfWidth: 190, top: -250, bottom: 600 };
+type WingArm = { armX: ArrayLike<number>; armY: ArrayLike<number>; armLength: number };
 
-/** A child seen from behind, with the wings meeting at the shoulders. */
-export function createFigure(): Graphics {
-  const figure = new Graphics();
-  figure.ellipse(0, -222, 74, 15).stroke({ width: 3, color: 0xf3e3bd, alpha: 0.9 });
+/**
+ * The sculpted limb that carries one wing: broad where it joins her back,
+ * tapering along the front edge to the wrist. Drawn behind the feathers.
+ */
+export function drawWingArm(target: Graphics, side: 1 | -1, { armX, armY, armLength }: WingArm) {
+  const last = armX.length - 1;
+  const thickness = 16 + armLength * 0.045;
+  const edgeAt = (offset: number) =>
+    Array.from({ length: armX.length }, (_, point) => {
+      const before = Math.max(0, point - 1);
+      const after = Math.min(last, point + 1);
+      const dx = armX[after] - armX[before];
+      const dy = armY[after] - armY[before];
+      const length = Math.hypot(dx, dy) || 1;
+      const along = point / last;
+      // Swells a little at the shoulder and again at the wrist, like a real limb.
+      const muscle = Math.pow(1 - along, 0.75) * (1 + 0.22 * Math.sin(along * Math.PI * 2.4));
+      const width = offset * thickness * muscle;
+      return { x: armX[point] + (dy / length) * width, y: armY[point] - (dx / length) * width };
+    });
 
-  figure
-    .moveTo(-26, -52)
-    .bezierCurveTo(-62, -40, -76, 10, -84, 80)
-    .bezierCurveTo(-100, 240, -150, 400, -176, 560)
-    .bezierCurveTo(-120, 596, -50, 586, 0, 598)
-    .bezierCurveTo(50, 586, 120, 596, 176, 560)
-    .bezierCurveTo(150, 400, 100, 240, 84, 80)
-    .bezierCurveTo(76, 10, 62, -40, 26, -52)
-    .closePath()
-    .fill({ color: 0xaab4c8 });
-  const folds: [number, number][] = [[-22, -104], [-8, -42], [6, 22], [20, 88]];
-  for (const [top, hem] of folds) {
-    figure
-      .moveTo(top, 130)
-      .bezierCurveTo(top, 280, hem * 0.8, 420, hem, 578)
-      .stroke({ width: 3, color: 0x7e8aa3, alpha: 0.5 });
-  }
-
-  figure.roundRect(-17, -88, 34, 48, 14).fill({ color: 0x8d7466 });
-  figure
-    .moveTo(0, -204)
-    .bezierCurveTo(48, -204, 66, -168, 62, -128)
-    .bezierCurveTo(60, -92, 40, -66, 0, -64)
-    .bezierCurveTo(-40, -66, -60, -92, -62, -128)
-    .bezierCurveTo(-66, -168, -48, -204, 0, -204)
-    .closePath()
-    .fill({ color: 0x2b2430 });
-  return figure;
+  target.clear();
+  const outer = edgeAt(1);
+  const inner = edgeAt(-0.9).reverse();
+  const mirror = (points: { x: number; y: number }[]) =>
+    points.map(({ x, y }) => ({ x: x * side, y }));
+  const shoulder = [{ x: 0, y: armY[0] + thickness * 0.5 }, { x: 0, y: armY[0] - thickness * 1.5 - 30 }];
+  target.poly([...mirror(shoulder), ...mirror(outer), ...mirror(inner)]).fill({ color: 0xc9c5c0 });
+  const crease = (offset: number, width: number, color: number, alpha: number) => {
+    const line = mirror(edgeAt(offset));
+    target.moveTo(line[0].x, line[0].y);
+    for (const point of line) target.lineTo(point.x, point.y);
+    target.stroke({ width: Math.max(1.5, thickness * width), color, alpha, cap: 'round', join: 'round' });
+  };
+  crease(0.62, 0.34, 0xf4f1ea, 0.9);
+  crease(0.12, 0.12, 0x6f707c, 0.5);
+  crease(0.98, 0.06, 0x8d8c94, 0.7);
 }
