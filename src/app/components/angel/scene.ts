@@ -125,6 +125,9 @@ export async function createAngelScene(options: SceneOptions): Promise<AngelScen
     preference: 'webgl',
   });
   host.appendChild(app.canvas);
+  /** Nothing shows until the story has set the camera, or the scene would flash up at the wrong size. */
+  let placed = false;
+  app.stage.visible = false;
 
   const viewport = new Viewport({
     screenWidth: app.screen.width,
@@ -714,6 +717,7 @@ export async function createAngelScene(options: SceneOptions): Promise<AngelScen
 
   let lastClimb = 0;
   const pose = () => {
+    if (!placed) return;
     const near = (viewport.scale.x - FIGURE_FADE_START) / (FIGURE_FADE_END - FIGURE_FADE_START);
     const elapsed = Math.min(0.1, app.ticker.deltaMS / 1000);
     const seconds = reducedMotion ? 0 : performance.now() / 1000;
@@ -833,7 +837,9 @@ export async function createAngelScene(options: SceneOptions): Promise<AngelScen
     lastClimb = climbed;
   };
   app.ticker.add(pose);
-  app.ticker.add(drawLabels);
+  app.ticker.add(() => {
+    if (placed) drawLabels();
+  });
 
   const onResize = () => {
     const camera = currentCamera();
@@ -863,6 +869,8 @@ export async function createAngelScene(options: SceneOptions): Promise<AngelScen
       setShown(nextShown, replace);
       applyStoryCamera();
       setGiven(clamp((visit - 2.04) / 0.9, 0, 1));
+      placed = true;
+      app.stage.visible = true;
     },
     setExploring(next) {
       if (next === exploring) return;
