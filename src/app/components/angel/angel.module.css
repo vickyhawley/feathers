@@ -69,8 +69,22 @@
 .story { position: relative; z-index: 3; }
 .story[data-hidden='true'] { visibility: hidden; }
 .chapter { min-height: 150vh; min-height: 150svh; }
-.catch { min-height: 220vh; min-height: 220svh; }
+/* Longer scroll for the moments that should not be rushed. */
+.slow { min-height: 220vh; min-height: 220svh; }
 .chapter:last-child { min-height: 100vh; min-height: 100svh; }
+
+/* Below the story. Always dark, like the story, whatever the visitor's colour scheme. */
+.after {
+  --ink: #f4f5f8;
+  --ink-soft: #aeb7c8;
+  --rule: rgba(174, 183, 200, 0.28);
+  position: relative;
+  z-index: 3;
+  /* Side padding centres a 72rem column. */
+  padding: clamp(3rem, 8vw, 6rem) max(clamp(1rem, 4vw, 3rem), calc(50% - 36rem)) 2.5rem;
+  background: var(--night);
+}
+.after[data-hidden='true'] { visibility: hidden; }
 
 .captionArea {
   display: flex;

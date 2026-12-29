@@ -1,0 +1,11 @@
+.news h2 { font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 400; line-height: 1.15; }
+.intro { max-width: 38rem; margin-top: 0.75rem; color: var(--ink-soft); }
+
+.places { columns: 19rem 3; column-gap: 3rem; margin-top: 2.5rem; }
+.places section { break-inside: avoid; margin-bottom: 2.5rem; }
+.places h3 { padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule); font-size: 1.375rem; font-weight: 500; }
+.places ul { list-style: none; }
+.places li { margin-top: 1rem; }
+.places a { text-decoration: underline; text-decoration-color: var(--ink-soft); text-decoration-thickness: 1px; }
+.places a:hover { text-decoration-color: currentColor; }
+.places li p { margin-top: 0.15rem; color: var(--ink-soft); font-size: 0.9375rem; }

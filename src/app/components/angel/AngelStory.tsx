@@ -7,9 +7,11 @@ import { formatAge, formatCount } from '@/lib/children/format';
 import { countByRelease, releaseLabel } from '@/lib/children/releases';
 import type { Child } from '@/lib/children/types';
 import { useChildren } from '@/lib/children/useChildren';
+import SourceNote from '../SourceNote';
 import ChildPanel from './ChildPanel';
 import { catchesIn, feelAt } from './feelings';
 import NameSearch from './NameSearch';
+import News from './News';
 import { createAngelScene, type AngelScene } from './scene';
 import styles from './angel.module.css';
 
@@ -257,7 +259,7 @@ function Angel({ names }: { names: Child[] }) {
           </div></div>
         </section>
         {releases.map(({ release, added, cumulative }, position) => (
-          <section key={release} className={catchesIn(position + 1, releases.length) ? styles.catch : styles.chapter}>
+          <section key={release} className={catchesIn(position + 1, releases.length) ? styles.slow : styles.chapter}>
             <div className={styles.captionArea}><div className={styles.caption} data-caption>
               <h2>{releaseLabel(release)}</h2>
               <p>
@@ -289,7 +291,7 @@ function Angel({ names }: { names: Child[] }) {
             <p>Into the House of Commons, where 650 MPs speak for the UK.</p>
           </div></div>
         </section>
-        <section className={styles.chapter}>
+        <section className={styles.slow}>
           <div className={styles.captionArea}><div className={styles.caption} data-caption>
             <h2>About {Math.round(total / 650)} names for every MP</h2>
             <p>If the list were shared out equally. Every feather here is a child.</p>
@@ -307,6 +309,11 @@ function Angel({ names }: { names: Child[] }) {
             </div>
           </div></div>
         </section>
+      </div>
+
+      <div className={styles.after} inert={exploring} data-hidden={exploring}>
+        <News />
+        <SourceNote />
       </div>
 
       {exploring && scene && (

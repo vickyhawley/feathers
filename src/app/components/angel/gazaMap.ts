@@ -25,14 +25,16 @@ const OUTLINE: LonLat[] = [
 ];
 
 /** Town centres, checked against OpenStreetMap and Wikipedia, north to south. She passes through each one. */
-const TOWNS: [name: string, place: LonLat][] = [
+const TOWNS = [
   ['Beit Hanoun', [34.537, 31.539]],
   ['Jabalia', [34.483, 31.528]],
   ['Gaza City', [34.46, 31.508]],
   ['Deir al-Balah', [34.351, 31.419]],
   ['Khan Younis', [34.303, 31.344]],
   ['Rafah', [34.259, 31.273]],
-];
+] as const satisfies readonly (readonly [name: string, place: LonLat])[];
+
+export type TownName = (typeof TOWNS)[number][0];
 
 const CENTRE: LonLat = [34.37, 31.4];
 const KM_PER_DEGREE = 111.2;

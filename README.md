@@ -32,6 +32,12 @@ v3 dataset. `src/lib/children/load.ts` filters it to ages 0 to 17 on the server,
 - **When a new release comes out**, add its date to `src/lib/children/releases.ts`. Until then the
   story calls it "List update 12".
 
+## News under the story
+
+`src/lib/news.ts` holds links to reporting about children in each town she passes. To add one, open the report,
+check it is about children in that place in this war, and add an entry with a short summary in our own words.
+Town names come from `gazaMap.ts`, so a misspelt or missing town fails the type check.
+
 ## Writing to an MP
 
 `src/lib/mp.ts` calls Parliament's public Members API from the visitor's browser. The site never sees or
@@ -45,7 +51,7 @@ The links in the email use whatever address the site is served from, so they onl
 - `figure.ts` poses her skeleton each frame with Three.js. While a foot is on the ground it moves back exactly as far as she moves forward, so it never slides. `rig.ts` holds the limb maths.
 - `cloth.ts` simulates her skirt and `hair.ts` her hair. The skirt is always kept outside both legs, even when the story jumps.
 - `feelings.ts` decides what she does on the way to each list: catches a feather and holds it, hides her face, kneels, clenches her fists or cries out. She looks at the ground each feather leaves. These places are scattered evenly and are not where children were killed; the lists do not say.
-- `westminster.ts` builds the Palace of Westminster and the Commons chamber. It is a simplified likeness, enlarged to seat all 650 MPs. The figures are not real people. Feathers are shared out evenly, about 34 to each.
+- `westminster.ts` builds the Palace of Westminster and the Commons chamber. It is a simplified likeness, enlarged to seat all 650 MPs. The figures are not real people. Feathers are shared out evenly, about 34 to each, and drift down onto heads, shoulders, arms and laps.
 - Four canvases are stacked: Westminster, wings and feathers (PixiJS), the angel, then names. She moves behind the wings once she turns away from us.
 - `wingFlex.ts` bends the wings on the graphics card. `bendPoint` repeats that sum in TypeScript for the limbs and names: change both together.
 - `wingLayout.ts` builds complete wings for the first feather, each list release and a few sizes between. Feathers glide between them.
