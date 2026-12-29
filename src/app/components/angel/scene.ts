@@ -55,6 +55,10 @@ const CATCH_PLACES = {
   palms: { x: 0, y: -16, rotation: -0.07, depth: 1.95 },
   heart: { x: 0, y: -24, rotation: -0.07, depth: 0.8 },
 };
+/** Share of the giving each feather spends in the air. Long, so it comes down lightly. */
+const FALL = 0.34;
+/** Length of a feather once it rests on an MP, in metres. */
+const LANDED_LENGTH = 0.27;
 /** Seconds she follows one rising feather before looking for another. */
 const GLANCE = 2.8;
 
@@ -69,7 +73,7 @@ export type AngelScene = {
    * `journey` is how far she has walked across Gaza, 0 to 1.
    * `flight` runs from standing, through a crouch and a leap, to flying at 1.
    * `visit` runs from 0 to 3: she reaches the doors of Parliament at 1, the Commons
-   * chamber at 2, and every feather has landed in front of an MP by 3.
+   * chamber at 2, and every feather has landed on an MP by 3.
    * `caught` is set while she stops to catch a feather.
    */
   setStory: (shown: number, closeness: number, journey: number, flight: number, visit: number, feeling: Feeling, caught: Catch | null) => void;
@@ -415,8 +419,8 @@ export async function createAngelScene(options: SceneOptions): Promise<AngelScen
     const restY = FEATHER_WIDTH / texture.height;
     for (let index = 0; index < total; index += 1) {
       const feather = feathers[index];
-      const lands = westminster.landsAt(index) + noise(index + 61) * 0.1;
-      const flown = clamp((amount - lands + 0.26) / 0.26, 0, 1);
+      const lands = westminster.landsAt(index) + noise(index + 61) * 0.17;
+      const flown = clamp((amount - lands + FALL) / FALL, 0, 1);
       feather.x = layout.x[index];
       feather.y = layout.y[index];
       feather.rotation = layout.rotation[index];
@@ -424,21 +428,24 @@ export async function createAngelScene(options: SceneOptions): Promise<AngelScen
       feather.scaleY = restY;
       if (flown === 0) continue;
       westminster.landing(index, app.screen, landing);
-      const eased = flown * flown * (3 - 2 * flown);
-      const away = 1 - eased;
-      const endX = left + landing.x / scale;
-      const endY = top + landing.y / scale;
+      const metre = landing.size / scale;
+      // First it crosses the chamber to hang just above its MP, then it sinks, rocking less and less.
+      const crossed = smooth(flown / 0.68);
+      const settled = clamp((flown - 0.42) / 0.58, 0, 1);
+      const above = Math.pow(1 - settled, 2);
+      const away = 1 - crossed;
       const swirl = noise(index + 7) - 0.5;
+      const sway = Math.sin(flown * 15 + index) * (1 - settled) * crossed;
+      const endX = left + landing.x / scale + sway * metre * 0.42;
+      const endY = top + landing.y / scale - above * metre * 1.5 - Math.abs(sway) * metre * 0.12;
       const viaX = mix(feather.x, endX, 0.45) + swirl * 900;
-      const viaY = Math.min(feather.y, endY) - 260 - noise(index + 13) * 620;
-      feather.x = away * away * feather.x + 2 * away * eased * viaX + eased * eased * endX;
-      feather.y = away * away * feather.y + 2 * away * eased * viaY + eased * eased * endY;
-      // Rock from side to side while falling, like real feathers.
-      feather.x += Math.sin(flown * 13 + index) * away * eased * 170;
-      feather.rotation += eased * swirl * 7 + Math.sin(flown * 13 + index) * away * 0.6;
-      const shrink = mix(1, (landing.size * 0.62) / (FEATHER_LENGTH * scale), eased);
+      const viaY = Math.min(feather.y, endY) - 200 - noise(index + 13) * 480;
+      feather.x = away * away * feather.x + 2 * away * crossed * viaX + crossed * crossed * endX;
+      feather.y = away * away * feather.y + 2 * away * crossed * viaY + crossed * crossed * endY;
+      feather.rotation += crossed * swirl * 6 + sway * 0.7;
+      const shrink = mix(1, (metre * LANDED_LENGTH) / FEATHER_LENGTH, crossed);
       feather.scaleX = restX * shrink;
-      feather.scaleY = restY * shrink * (1 + eased * 0.35);
+      feather.scaleY = restY * shrink;
     }
     updateWings();
     labelsDirty = true;

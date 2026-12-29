@@ -270,6 +270,15 @@ function createPalace(): { view: Group; leaves: Group[] } {
   return { view, leaves };
 }
 
+/** Places on a seated MP where a feather can rest, in metres: across the body, up, and forward. */
+const RESTS: { share: number; across: number; spread: number; up: number; forward: number; reach: number }[] = [
+  { share: 0.03, across: 0, spread: 0.07, up: 1.53, forward: -0.02, reach: 0.08 }, // Crown of the head.
+  { share: 0.25, across: 0.25, spread: 0.07, up: 1.14, forward: 0, reach: 0.1 }, // Shoulders.
+  { share: 0.38, across: 0.3, spread: 0.05, up: 0.9, forward: 0.12, reach: 0.12 }, // Arms.
+  { share: 0.8, across: 0.12, spread: 0.12, up: 0.72, forward: 0.34, reach: 0.22 }, // Lap.
+  { share: 1, across: 0.14, spread: 0.16, up: 0.06, forward: 0.7, reach: 0.16 }, // At their feet.
+];
+
 type Seat = { x: number; y: number; z: number; side: 1 | -1; lands: number };
 
 function createSeats(): Seat[] {
@@ -497,7 +506,7 @@ export function createWestminster(canvas: HTMLCanvasElement) {
   const seats = createSeats();
   // Feathers reach the nearest benches first, then travel down the chamber.
   seats.forEach((seat, index) => {
-    seat.lands = 0.24 + ((CHAMBER.near - seat.z) / 50) * 0.42 + noise(index + 700) * 0.12;
+    seat.lands = 0.36 + ((CHAMBER.near - seat.z) / 50) * 0.36 + noise(index + 700) * 0.1;
   });
   const palace = createPalace();
   const chamber = createChamber(seats);
@@ -563,17 +572,18 @@ export function createWestminster(canvas: HTMLCanvasElement) {
       lastLook = looking;
       renderer.render(scene, camera);
     },
-    /** When each child's feather lands, and which MP it lands in front of. */
+    /** When each child's feather lands, and which MP it lands on. */
     landsAt: (feather: number) => seats[feather % MP_COUNT].lands,
     /** Where on screen a feather comes to rest, in pixels, and the size of one metre there. */
     landing(feather: number, view: { width: number; height: number }, into: Landing) {
       const seat = seats[feather % MP_COUNT];
-      const spread = noise(feather + 11) - 0.5;
-      spot.set(
-        seat.x - seat.side * (0.5 + noise(feather + 23) * 0.42),
-        seat.y + (noise(feather + 31) < 0.4 ? 0.74 : 0.2 + noise(feather + 37) * 0.3),
-        seat.z + spread * 0.7,
-      );
+      const chosen = noise(feather + 31);
+      const rest = RESTS.find(({ share }) => chosen < share) ?? RESTS[RESTS.length - 1];
+      const height = 0.94 + noise((feather % MP_COUNT) + 100) * 0.13;
+      const hand = noise(feather + 11) < 0.5 ? -1 : 1;
+      const across = hand * rest.across + (noise(feather + 17) - 0.5) * 2 * rest.spread;
+      const forward = rest.forward + (noise(feather + 23) - 0.5) * 2 * rest.reach;
+      spot.set(seat.x - seat.side * forward, seat.y + rest.up * height, seat.z + across);
       edge.copy(spot).setX(spot.x + 1).project(camera);
       spot.project(camera);
       into.x = (spot.x * 0.5 + 0.5) * view.width;
