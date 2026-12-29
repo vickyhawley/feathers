@@ -50,7 +50,7 @@ The links in the email use whatever address the site is served from, so they onl
 - `wingFlex.ts` bends the wings on the graphics card. `bendPoint` repeats that sum in TypeScript for the limbs and names: change both together.
 - `wingLayout.ts` builds complete wings for the first feather, each list release and a few sizes between. Feathers glide between them.
 - Every list release adds a layer of feathers: three for the first list, thirteen by the eleventh.
-- `gazaMap.ts` draws the land she walks across, north to south, seen from the sea. The outline is Natural Earth 1:10m (public domain) and town positions are approximate. **The route is symbolic**: the data has no place of death.
+- `gazaMap.ts` draws the land she walks across, north to south, seen from the sea. The outline is geoBoundaries (PSE ADM1, CC BY 4.0, credited in `SourceNote.tsx`), simplified to within 100 metres and checked against OpenStreetMap. Towns are single points at their centres. **The route is symbolic**: the data has no place of death.
 - The first feather starts in her arms while she weeps. The rest rise from evenly scattered points on the land, not from real locations.
 - `artwork.ts` draws the feather and the limbs that join the wings to her back. She fades as you zoom in, so she never covers a name.
 - `scene.ts` draws them with PixiJS, handles the camera, and draws names on a 2D canvas above.
